@@ -69,15 +69,15 @@ def check_collision(intersection: BoundingBox, shape_a: TetrisBlock, shape_b: Te
     return False
 
 
-def intersects_any(shapes: list[TetrisBlock]) -> bool:
-    """Check if the shape that is currently moving overlaps with any other shape"""
+def intersects_any(shape_to_check: TetrisBlock, shapes: list[TetrisBlock]) -> bool:
+    """Check if a given shape overlaps with any other shape"""
 
-    # the last shape in the list is the one that is moving
-    current_shape = shapes[-1]
-    current_bb = get_shape_bounds(current_shape.position)
+    current_bb = get_shape_bounds(shape_to_check.position)
 
-    for i in range(len(shapes) - 1):
-        other_shape = shapes[i]
+    for shape in shapes:
+        if shape == shape_to_check:
+            continue
+        other_shape = shape
         other_bb = get_shape_bounds(other_shape.position)
 
         # if the bounding boxes don't overlap there cannot be a collision
@@ -88,7 +88,7 @@ def intersects_any(shapes: list[TetrisBlock]) -> bool:
         intersection = get_intersection_area(current_bb, other_bb)
 
         # check for a collision
-        if check_collision(intersection, current_shape, other_shape):
+        if check_collision(intersection, shape_to_check, other_shape):
             return True
 
     return False
@@ -329,7 +329,7 @@ def frame(key: int, context: GameContext) -> None:
     out_of_bounds = not is_in_bounds(shape)
 
     # now check for collisions with other shapes
-    collides = intersects_any(context.shapes)
+    collides = intersects_any(context.shapes[-1], context.shapes)
 
     # The move was illegal if the shape gets out of bounds or collides with any other shape.
     # In this case, reset the position
@@ -355,7 +355,7 @@ def frame(key: int, context: GameContext) -> None:
         context.highscore = max(context.points, context.highscore)
 
         # if the new shape collides with any existing shape, the game is over
-        if intersects_any(context.shapes):
+        if intersects_any(context.shapes[-1], context.shapes):
             reset_game(context)
 
 
